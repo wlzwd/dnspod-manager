@@ -1,7 +1,7 @@
 {
-  "name": "dnspod-manager",
+  "name": "dnshub",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.2.5",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,7 +10,7 @@
     "windows": "tauri build --no-bundle --target x86_64-pc-windows-msvc",
     "mac": "tauri build --target aarch64-apple-darwin --bundles app",
     "android": "tauri android build --target aarch64 --apk",
-    "icons": "tauri icon src/mark.svg",
+    "icons": "tauri icon src/icons.json && node scripts/android-icons.mjs",
     "test:ui": "node tests/ui.mjs",
     "mac:cross": "node scripts/mac-cross.mjs",
     "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml --lib"

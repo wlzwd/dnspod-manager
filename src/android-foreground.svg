@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="-25 -25 150 150">
+  <!-- Leave room for the launcher mask and motion on adaptive icons. -->
+  <g stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none">
+    <path d="M29 39V73M71 27V61M29 56L71 44"/>
+    <circle cx="29" cy="28" r="8.2" stroke-width="6.8"/>
+    <circle cx="71" cy="72" r="8.2" stroke-width="6.8"/>
+  </g>
+  <circle cx="50" cy="50" r="9" fill="#91f4ff" stroke="#305fff" stroke-width="3.6"/>
+</svg>

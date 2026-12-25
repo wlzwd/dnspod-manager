@@ -1,4 +1,4 @@
-package com.wlzwd.dnspodmanager
+package com.wlzwd.dnshub
 
 import android.os.Bundle
 import android.view.View

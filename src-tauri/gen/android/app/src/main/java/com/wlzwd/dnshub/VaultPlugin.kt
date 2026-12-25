@@ -1,4 +1,4 @@
-package com.wlzwd.dnspodmanager
+package com.wlzwd.dnshub
 
 import android.app.Activity
 import android.security.keystore.KeyGenParameterSpec
@@ -23,7 +23,7 @@ class VaultArgs {
 
 @TauriPlugin
 class VaultPlugin(activity: Activity) : Plugin(activity) {
-    private val alias = "com.wlzwd.dnspodmanager.local.v1"
+    private val alias = "com.wlzwd.dnshub.local.v1"
 
     private fun key(create: Boolean): SecretKey {
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }

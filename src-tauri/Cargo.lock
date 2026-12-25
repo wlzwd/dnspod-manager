@@ -746,10 +746,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "dnspod-manager"
-version = "2.0.0"
+name = "dnshub"
+version = "2.2.5"
 dependencies = [
  "base64 0.22.1",
+ "hex",
  "reqwest 0.12.28",
  "ring",
  "security-framework",
@@ -758,6 +759,7 @@ dependencies = [
  "tauri",
  "tauri-build",
  "tauri-plugin-opener",
+ "time",
  "tokio",
  "windows-sys 0.61.2",
  "zeroize",

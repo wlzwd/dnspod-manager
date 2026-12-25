@@ -11,7 +11,7 @@
   .desktop,
   .drag,
   .winbar,
-  .titles > h1,
+  .domain-name,
   .updated,
   .titles-row,
   .grid .extra,
@@ -30,7 +30,7 @@
     background: linear-gradient(165deg, #386dff20, transparent 47%), var(--bg);
   }
   .login-brand .mark {
-    width: clamp(72px, 23vw, 100px);
+    width: clamp(58px, 18vw, 80px);
   }
   .login-brand h1 {
     font-size: clamp(27px, 8.5vw, 36px);
@@ -58,7 +58,31 @@
     margin: 5px 0;
   }
   .login .hint {
-    font-size: 15px;
+    font-size: 14px;
+  }
+  .domain-warning {
+    margin: 0 17px 12px;
+    font-size: 13px;
+  }
+  .provider-tabs button {
+    font-size: clamp(13px, 3.8vw, 15px);
+    height: 40px;
+  }
+  @media (max-height: 720px) {
+    .login .auth {
+      gap: 14px;
+      --input: 48px;
+    }
+    .login-brand {
+      margin-bottom: 4px;
+      gap: 9px;
+    }
+    .login-brand .mark {
+      width: 54px;
+    }
+    .login .connect {
+      height: 50px;
+    }
   }
   .mobile-head {
     height: 64px;
@@ -97,6 +121,19 @@
     transform: translateX(-102%);
     transition: transform 0.2s;
   }
+  aside nav .provider-separator {
+    font-size: 15px;
+    height: 33px;
+    margin-top: 7px;
+  }
+  aside nav button {
+    height: 46px;
+    font-size: 18px;
+  }
+  aside nav button svg {
+    width: 21px;
+    height: 21px;
+  }
   aside.open {
     transform: translateX(0);
   }
@@ -125,6 +162,8 @@
   }
   main,
   .editing main {
+    --add-height: 52px;
+    --add-bottom: 17px;
     padding: 0;
   }
   .heading {
@@ -149,10 +188,10 @@
   }
   .heading .add {
     position: absolute;
-    bottom: 17px;
+    bottom: var(--add-bottom);
     right: 19px;
     z-index: 3;
-    height: 52px;
+    height: var(--add-height);
     border-radius: 16px;
     font-size: 18px;
     box-shadow: 0 5px 17px #1248e531;
@@ -189,9 +228,10 @@
     border: 0;
     border-radius: 0;
     flex: 1;
-    padding: 0 17px 2px;
-    margin-bottom: 82px;
-    scroll-padding-bottom: 6px;
+    /* Let cards scroll behind the button. Only the list end needs clearance. */
+    --add-clearance: calc(var(--add-height) + var(--add-bottom) + 4px);
+    padding: 0 17px var(--add-clearance);
+    scroll-padding-bottom: var(--add-clearance);
   }
   .item > strong {
     max-width: calc(100vw - 235px) !important;
@@ -245,6 +285,17 @@
     color: var(--muted);
     font-size: 14px;
     line-height: 21px;
+  }
+  .pork .item .tools:not(.locked) {
+    display: flex;
+    position: absolute;
+    right: 10px;
+    top: 4px;
+    height: 40px;
+    width: 40px;
+  }
+  .pork .grid.item strong {
+    max-width: min(45vw, calc(100vw - 235px));
   }
   .item .toggle,
   .item .locked {
@@ -375,7 +426,7 @@
     padding: 0 12px;
   }
   .table {
-    margin-bottom: 0;
+    --add-clearance: 2px;
   }
   .heading .add svg {
     width: 18px;

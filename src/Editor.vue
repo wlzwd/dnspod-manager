@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
 import { X, Copy, Check, Trash2, ChevronDown, LockKeyhole, LoaderCircle } from 'lucide-vue-next'
-import { initial, types, type Row, type Change } from './model'
+import { initial, recordTypes, hasPriority, type Provider, type Row, type Change } from './model'
 const props = defineProps<{
+  provider: Provider
   row?: Row
   domain: string
   lines: string[]
@@ -13,12 +14,14 @@ const props = defineProps<{
 const emit = defineEmits<{ close: []; save: [item: Change]; remove: [row: Row] }>()
 const r = props.row
 const locked = r?.protected
-const f = reactive(initial(r))
+const pork = props.provider === 'porkbun'
+const f = reactive(initial(r, props.provider))
+const priority = computed(() => hasPriority(props.provider, f.kind))
 const copy = ref(false),
   invalid = ref('')
-const available = computed(() => Array.from(new Set([...types, r?.kind || 'A'])))
+const available = computed(() => Array.from(new Set([...recordTypes(props.provider), r?.kind || 'A'])))
 const lines = computed(() => Array.from(new Set(['默认', ...props.lines, f.line])))
-const changed = computed(() => JSON.stringify(f) !== JSON.stringify(initial(r)))
+const changed = computed(() => JSON.stringify(f) !== JSON.stringify(initial(r, props.provider)))
 const title = locked ? '记录详情' : props.note ? '编辑备注' : r ? '编辑记录' : '添加记录'
 async function copyID() {
   try {
@@ -47,7 +50,7 @@ function submit() {
     invalid.value = '请填写完整记录，TTL 需为正整数'
     return
   }
-  if (form.kind !== 'MX') form.mx = 10
+  if (!priority.value) form.mx = pork ? 0 : 10
   emit('save', r ? { action: 'edit', id: r.id, form } : { action: 'create', form })
 }
 </script>
@@ -68,7 +71,7 @@ function submit() {
       </button>
     </header>
     <div class="fields">
-      <div class="hint protect" v-if="locked"><LockKeyhole />DNSPod 核心 NS 记录受保护，仅供查看</div>
+      <div class="hint protect" v-if="locked"><LockKeyhole />此记录已锁定或受系统保护，仅供查看</div>
       <div v-if="note" class="summary">
         <strong>{{ r?.name }} · {{ r?.kind }}</strong>
         <p>{{ r?.value }}</p>
@@ -86,23 +89,47 @@ function submit() {
             /><span class="suffix" :title="domain">.{{ domain }}</span></span
           ></label
         >
-        <div class="pair">
+        <div :class="{ pair: !pork || priority }">
           <label
             >记录类型<span class="box"
               ><select v-model="f.kind" :disabled="locked">
                 <option v-for="t in available" :key="t">{{ t }}</option></select
               ><ChevronDown /></span
           ></label>
-          <label
+          <label v-if="!pork"
             >线路<span class="box"
               ><select v-model="f.line" :disabled="locked">
                 <option v-for="line in lines" :key="line">{{ line }}</option></select
               ><ChevronDown /></span
           ></label>
+          <label v-else-if="priority"
+            >{{ f.kind }} 优先级<input
+              v-model.number="f.mx"
+              type="number"
+              min="0"
+              max="65535"
+              inputmode="numeric"
+              :readonly="locked"
+              required
+          /></label>
         </div>
         <label
           >记录值<textarea
-            v-if="['TXT', 'CAA', 'SRV'].includes(f.kind)"
+            :placeholder="pork && f.kind === 'SRV' ? '权重 端口 目标主机' : undefined"
+            v-if="
+              [
+                'TXT',
+                'CAA',
+                'SRV',
+                'HTTPS',
+                'SVCB',
+                'TLSA',
+                'SMIMEA',
+                'OPENPGPKEY',
+                'DS',
+                'SSHFP',
+              ].includes(f.kind)
+            "
             rows="3"
             v-model="f.value"
             required
@@ -120,13 +147,14 @@ function submit() {
             autocapitalize="none"
             spellcheck="false"
         /></label>
-        <label v-if="f.kind === 'MX'"
+        <label v-if="!pork && f.kind === 'MX'"
           >MX 优先级<input
             type="number"
             v-model.number="f.mx"
             inputmode="numeric"
             min="1"
-            max="20"
+            :max="provider === 'aliyun' ? 50 : 20"
+            :readonly="locked"
             required
         /></label>
         <label

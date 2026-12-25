@@ -9,12 +9,12 @@ import { createHash } from 'node:crypto'
 const run = (cmd, args) => execFileSync(cmd, args, { stdio: 'inherit' })
 const config = JSON.parse(readFileSync('src-tauri/tauri.conf.json', 'utf8'))
 const target = 'aarch64-apple-darwin'
-const exe = 'dnspod-manager'
-const name = 'DNSPod Manager.app'
+const exe = 'dnshub'
+const name = config.productName + '.app'
 const dest = join('src-tauri', 'target', target, 'release')
 const app = join(dest, 'bundle', 'macos', name)
 const contents = join(app, 'Contents')
-const binary = join(contents, 'MacOS', exe)
+const binary = join(contents, 'MacOS', config.productName)
 const version = config.version
 const id = config.identifier
 const signer = process.env.RCODESIGN || 'rcodesign'
@@ -47,7 +47,7 @@ writeFileSync(
 <plist version="1.0"><dict>
 <key>CFBundleDevelopmentRegion</key><string>zh_CN</string>
 <key>CFBundleDisplayName</key><string>${config.productName}</string>
-<key>CFBundleExecutable</key><string>${exe}</string>
+<key>CFBundleExecutable</key><string>${config.productName}</string>
 <key>CFBundleIconFile</key><string>icon.icns</string>
 <key>CFBundleIdentifier</key><string>${id}</string>
 <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
@@ -135,6 +135,6 @@ function add(dir, prefix) {
 }
 add(app, name)
 mkdirSync('release', { recursive: true })
-const archive = 'release/DNSPod-Manager-' + version + '-macOS-arm64.zip'
+const archive = 'release/DNSHub-' + version + '-macOS-arm64.zip'
 writeFileSync(archive, zipSync(files, { level: 8 }))
 console.log(archive)

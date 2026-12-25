@@ -1,8 +1,9 @@
 {
+  "mainBinaryName": "DNSHub",
   "app": {
     "windows": [
       {
-        "title": "DNSPod 管理器",
+        "title": "DNSHub",
         "width": 1280,
         "height": 800,
         "minWidth": 820,

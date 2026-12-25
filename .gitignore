@@ -21,6 +21,7 @@ src-tauri/gen/android/local.properties
 *.keystore
 keystore.properties
 *.credentials
+dns.domains
 *.pem
 *.pfx
 *.key

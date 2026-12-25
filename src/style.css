@@ -346,10 +346,10 @@ textarea:focus {
   background: var(--muted);
 }
 .mark {
-  color: var(--blue);
-  width: 48px;
+  width: 40px;
   height: auto;
-  overflow: visible;
+  flex: none;
+  user-select: none;
 }
 .spin {
   animation: spin 0.88s linear infinite;
@@ -452,7 +452,7 @@ aside {
   display: flex;
   align-items: center;
   gap: 7px;
-  margin: 27px 0 10px;
+  margin: 27px 0 9px;
   font-weight: 500;
   color: var(--muted);
 }
@@ -474,14 +474,67 @@ nav {
   margin: 0 -4px;
 }
 nav button {
-  height: 45px;
+  height: 43px;
   width: 100%;
   padding: 0 12px;
-  gap: 13px;
+  gap: 12px;
   justify-content: start;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 500;
-  margin-bottom: 3px;
+  margin-bottom: 2px;
+}
+aside nav {
+  padding: 0 1px;
+}
+aside nav .provider-separator {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 36px;
+  margin: 9px 6px 3px 10px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+aside nav .provider-separator:first-child {
+  margin-top: 0;
+}
+aside nav .provider-separator::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--edge);
+}
+aside nav button svg {
+  width: 20px;
+  height: 20px;
+}
+.domain-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.provider-badge {
+  flex: none;
+  color: var(--blue);
+  background: var(--hl);
+  font-weight: 600;
+  font-size: 14px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  margin-top: 5px;
+}
+.domain-name,
+.titles {
+  min-width: 0;
+}
+.group-empty {
+  padding: 4px 12px 10px;
+  font-size: 14px;
+}
+.cached-link {
+  color: var(--blue);
 }
 nav button.active {
   color: var(--blue);
@@ -606,6 +659,34 @@ main {
   padding: 0 1.85%;
   font-size: 16px;
   min-height: clamp(46px, 6.45vh, 68px);
+}
+.domain-warning {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--body);
+  background: var(--soft);
+  border-radius: var(--r);
+  font-size: 14px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+}
+.domain-warning svg {
+  color: var(--blue);
+  width: 18px;
+  flex: none;
+}
+@media (min-width: 761px) {
+  .pork .grid {
+    grid-template-columns: 1fr minmax(98px, 1fr) 2.3fr 0.77fr 0.72fr 1.25fr 36px;
+  }
+  .editing .pork .grid {
+    grid-template-columns: 1fr minmax(84px, 1fr) 2.6fr 25px;
+  }
+}
+.kind[data-kind='ALIAS'] {
+  color: var(--blue);
+  background: var(--hl);
 }
 .titles-row {
   background: var(--head);
@@ -1088,7 +1169,7 @@ footer {
   margin-bottom: 22px;
 }
 .login-brand .mark {
-  width: 95px;
+  width: 76px;
 }
 .login-brand h1 {
   font-size: 34px;
@@ -1103,6 +1184,47 @@ footer {
 .login .auth {
   --input: 53px;
   gap: 24px;
+}
+.provider-tabs {
+  margin: 0;
+}
+.provider-tabs button {
+  min-width: 0;
+  padding-inline: 3px;
+  white-space: nowrap;
+  font-size: 15px;
+  height: 38px;
+  font-weight: 600;
+}
+.saved-key {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--body);
+  background: var(--hl);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 18px 14px;
+  font-size: 15px;
+}
+.saved-key svg {
+  color: var(--blue);
+  width: 20px;
+}
+.manual-key {
+  color: var(--blue);
+  font-size: 14px;
+  min-height: 30px;
+}
+.mobile-provider {
+  flex: none;
+  font-size: 12px;
+  color: var(--blue);
+  background: var(--hl);
+  padding: 4px 7px;
+  border-radius: 6px;
+  margin: 0 4px;
+  font-weight: 600;
 }
 .auth .box svg:first-child {
   height: 22px;
@@ -1164,7 +1286,7 @@ footer {
   }
   nav button,
   .add {
-    font-size: 20px;
+    font-size: 19px;
   }
   .account,
   .domain-heading,
@@ -1179,7 +1301,7 @@ footer {
     height: 98px;
   }
   .brand .mark {
-    width: 54px;
+    width: 44px;
   }
   .editor h2 {
     font-size: 31px;
@@ -1208,6 +1330,9 @@ footer {
     gap: 7px;
     font-size: 14px;
   }
+  .pork .grid {
+    grid-template-columns: 1fr 92px 2fr 0.85fr 0.66fr 27px;
+  }
   .grid > .extra:nth-child(6) {
     display: none;
   }
@@ -1234,6 +1359,10 @@ footer {
   }
   .brand strong {
     font-size: 18px;
+  }
+  .provider-badge {
+    font-size: 12px;
+    padding: 4px 7px;
   }
   .toolbar,
   .filters {

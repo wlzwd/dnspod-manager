@@ -1,7 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 100 100">
-<rect width="100" height="100" rx="22" fill="#f3f6ff"/>
-<g transform="rotate(-35 50 50)">
- <path fill="#315cff" d="M10 51C10 34 36 27 55 28C75 29 91 37 91 50C91 67 64 73 43 71C32 70 19 67 13 59C24 68 46 67 59 64C71 61 82 56 82 49C82 41 68 36 55 34C37 32 17 38 10 51"/>
- <path fill="#345cff" d="M50 69C20 71 8 60 8 51C8 39 37 30 60 44L56 49C34 40 15 44 15 52C15 60 32 68 50 69"/>
- <circle cx="62" cy="48" r="8" fill="#315cff" stroke="#f3f6ff" stroke-width="2.5"/>
-</g></svg>
+  <defs>
+    <linearGradient id="blue" x1="0" x2="0.8" y1="0" y2="1">
+      <stop stop-color="#2789ff"/>
+      <stop offset="0.52" stop-color="#305fff"/>
+      <stop offset="1" stop-color="#2538d5"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="23" fill="url(#blue)"/>
+  <g stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none">
+    <path d="M29 39V73M71 27V61M29 56L71 44"/>
+    <circle cx="29" cy="28" r="8.2" stroke-width="6.8"/>
+    <circle cx="71" cy="72" r="8.2" stroke-width="6.8"/>
+  </g>
+  <circle cx="50" cy="50" r="9" fill="#91f4ff" stroke="#305fff" stroke-width="3.6"/>
+</svg>

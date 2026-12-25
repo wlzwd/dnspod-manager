@@ -7,4 +7,4 @@ src-tauri/gen/android/gradlew.bat text eol=crlf
 *.png binary
 
 # These Kotlin sources are maintained by hand inside Tauri's generated Android tree.
-src-tauri/gen/android/app/src/main/java/com/wlzwd/dnspodmanager/*.kt linguist-generated=false
+src-tauri/gen/android/app/src/main/java/com/wlzwd/dnshub/*.kt linguist-generated=false

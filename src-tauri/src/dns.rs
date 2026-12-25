@@ -4,11 +4,59 @@ use serde_json::{json, Value};
 use std::{collections::HashSet, time::Duration};
 use zeroize::Zeroizing;
 
+mod aliyun;
+mod porkbun;
+
+#[cfg(test)]
+type Mock = std::sync::Mutex<std::collections::VecDeque<(&'static str, String, u16, Value)>>;
 pub type Answer<T> = Result<T, String>;
-#[derive(Serialize, Clone)]
+#[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Provider {
+    Dnspod,
+    Aliyun,
+    Porkbun,
+}
+impl Provider {
+    pub fn validate(self, id: &str, secret: &str) -> Answer<()> {
+        let ok = !id.is_empty()
+            && id.len() <= 128
+            && !secret.is_empty()
+            && secret.len() <= 1024
+            && !secret
+                .chars()
+                .any(|c| c == ',' || c.is_whitespace() || c.is_control());
+        match self {
+            Self::Dnspod if ok && id.bytes().all(|c| c.is_ascii_digit()) => Ok(()),
+            Self::Aliyun
+                if ok
+                    && id.bytes().all(|c| c.is_ascii_alphanumeric())
+                    && id.bytes().any(|c| c.is_ascii_alphabetic()) =>
+            {
+                Ok(())
+            }
+            Self::Porkbun if ok && porkbun::valid_keys(id, secret) => Ok(()),
+            Self::Porkbun => {
+                Err("请输入配对的 Porkbun API Key（pk1_）和 Secret API Key（sk1_）".into())
+            }
+            Self::Dnspod => Err("请输入数字 API ID 和对应的 DNSPod Token".into()),
+            Self::Aliyun => Err("请输入阿里云 AccessKey ID 和 AccessKey Secret".into()),
+        }
+    }
+    fn mx_range(self) -> std::ops::RangeInclusive<u16> {
+        match self {
+            Self::Dnspod => 1..=20,
+            Self::Aliyun => 1..=50,
+            Self::Porkbun => 0..=u16::MAX,
+        }
+    }
+}
+#[derive(Serialize, Deserialize, Clone, Default, PartialEq, Eq, Debug)]
 pub struct Domain {
     pub id: String,
     pub name: String,
+    pub blocked: bool,
+    pub external: bool,
 }
 #[derive(Serialize, Clone, Debug)]
 pub struct Record {
@@ -45,11 +93,14 @@ pub enum Change {
     Remark { id: String, remark: String },
 }
 pub struct Session {
+    pub provider: Provider,
     http: Client,
     token: Zeroizing<String>,
     pub domains: Vec<Domain>,
     pub selected: String,
     pub records: Vec<Record>,
+    #[cfg(test)]
+    mock: Option<Mock>,
 }
 fn field(v: &Value, key: &str) -> String {
     match &v[key] {
@@ -62,7 +113,7 @@ fn field(v: &Value, key: &str) -> String {
 fn required(v: &Value, key: &str) -> Answer<String> {
     let s = field(v, key);
     if s.is_empty() {
-        Err(format!("DNSPod 返回的数据缺少 {key}"))
+        Err(format!("服务商返回的数据缺少 {key}"))
     } else {
         Ok(s)
     }
@@ -102,7 +153,7 @@ fn record(v: &Value, ns: &[String]) -> Answer<Record> {
     })
 }
 impl Draft {
-    fn validate(&self) -> Answer<()> {
+    fn validate(&self, provider: Provider) -> Answer<()> {
         if self.name.trim().is_empty()
             || self.value.trim().is_empty()
             || self.line.trim().is_empty()
@@ -111,13 +162,25 @@ impl Draft {
             return Err("请填写主机记录、线路、记录值及正整数 TTL".into());
         }
         match self.kind.as_str() {
+            "NS" if matches!(provider, Provider::Aliyun | Provider::Porkbun)
+                && self.name.trim() == "@" =>
+            {
+                Err("NS 委派请填写子域名，不能修改根域名 NS".into())
+            }
             "A" if self.value.parse::<std::net::Ipv4Addr>().is_err() => {
                 Err("请输入有效的 IPv4 地址".into())
             }
             "AAAA" if self.value.parse::<std::net::Ipv6Addr>().is_err() => {
                 Err("请输入有效的 IPv6 地址".into())
             }
-            "MX" if !(1..=20).contains(&self.mx) => Err("MX 优先级应为 1 至 20".into()),
+            "MX" if !provider.mx_range().contains(&self.mx) => {
+                let range = provider.mx_range();
+                Err(format!(
+                    "MX 优先级应为 {} 至 {}",
+                    range.start(),
+                    range.end()
+                ))
+            }
             _ if self.kind.is_empty()
                 || !self
                     .kind
@@ -159,7 +222,7 @@ fn eligible<'a>(records: &'a [Record], id: &str) -> Answer<&'a Record> {
         .find(|r| r.id == id)
         .ok_or("列表已更新，请刷新后重试")?;
     if r.protected {
-        Err("DNSPod 核心 NS 记录受保护，不能修改、删除、切换状态或更改备注".into())
+        Err("此记录受保护，不能修改、删除、切换状态或更改备注".into())
     } else {
         Ok(r)
     }
@@ -174,29 +237,37 @@ fn more(page: &Value, key: &str, total: usize, n: usize) -> bool {
         .unwrap_or(n >= 100)
 }
 impl Session {
-    pub async fn connect(token: Zeroizing<String>) -> Answer<Self> {
+    pub async fn connect(provider: Provider, token: Zeroizing<String>) -> Answer<Self> {
+        let (id, secret) = token.split_once(',').ok_or("凭据格式错误")?;
+        provider.validate(id, secret)?;
         let http = Client::builder()
             .https_only(true)
             .redirect(Policy::none())
             .timeout(Duration::from_secs(15))
             .user_agent(format!(
-                "DNSPodManager/{} ({})",
+                "DNSHub/{} ({})",
                 env!("CARGO_PKG_VERSION"),
-                option_env!("DNSPOD_CONTACT").unwrap_or("your_email@example.com")
+                option_env!("DNSHUB_CONTACT").unwrap_or("your_email@example.com")
             ))
             .build()
             .map_err(|_| "无法初始化 HTTPS 客户端")?;
         let mut s = Self {
+            provider,
             http,
             token,
             domains: vec![],
             selected: String::new(),
             records: vec![],
+            #[cfg(test)]
+            mock: None,
         };
         s.domains = s.list_domains().await?;
         Ok(s)
     }
     async fn post(&self, action: &str, mut p: Value) -> Answer<Value> {
+        if self.provider != Provider::Dnspod {
+            return Err("服务商与请求不匹配".into());
+        }
         p["format"] = json!("json");
         p["lang"] = json!("cn");
         p["error_on_empty"] = json!("no");
@@ -239,6 +310,12 @@ impl Session {
         })
     }
     pub async fn list_domains(&self) -> Answer<Vec<Domain>> {
+        if self.provider == Provider::Porkbun {
+            return self.pork_domains().await;
+        }
+        if self.provider == Provider::Aliyun {
+            return self.ali_domains().await;
+        }
         let mut result = vec![];
         let mut ids = HashSet::new();
         loop {
@@ -257,6 +334,7 @@ impl Session {
                 result.push(Domain {
                     id,
                     name: required(row, "name")?,
+                    ..Default::default()
                 });
             }
             if !more(&page, "domain_total", result.len(), rows.len()) {
@@ -265,12 +343,38 @@ impl Session {
         }
         Ok(result)
     }
-    pub async fn load(&mut self, domain: &str) -> Answer<Vec<Record>> {
-        if !self.domains.iter().any(|d| d.id == domain) {
-            return Err("请重新选择域名".into());
+    // A cached row is only a hint. Both fields must match the freshly authenticated zone.
+    pub async fn load_cached(&mut self, id: &str, name: &str) -> Answer<Vec<Record>> {
+        if !self
+            .domains
+            .iter()
+            .any(|d| d.id == id && d.name.eq_ignore_ascii_case(name))
+        {
+            return Err("该域名已变更或不再可用，请刷新“我的域名”".into());
         }
+        self.load(id).await
+    }
+    pub async fn load(&mut self, domain: &str) -> Answer<Vec<Record>> {
+        let zone = self
+            .domains
+            .iter()
+            .find(|d| d.id == domain)
+            .ok_or("请重新选择域名")?;
         self.records.clear();
         self.selected.clear();
+        if zone.blocked {
+            return Err(porkbun::DISABLED.into());
+        }
+        let records = match self.provider {
+            Provider::Porkbun => self.pork_records(domain).await?,
+            Provider::Aliyun => self.ali_records(domain).await?,
+            Provider::Dnspod => self.dnspod_records(domain).await?,
+        };
+        self.selected = domain.into();
+        self.records = records.clone();
+        Ok(records)
+    }
+    async fn dnspod_records(&self, domain: &str) -> Answer<Vec<Record>> {
         let mut result = vec![];
         let mut ids = HashSet::new();
         loop {
@@ -304,11 +408,17 @@ impl Session {
                 break;
             }
         }
-        self.selected = domain.into();
-        self.records = result.clone();
         Ok(result)
     }
     async fn set_remark(&self, id: &str, remark: &str) -> Answer<()> {
+        if self.provider == Provider::Aliyun {
+            self.ali_call(
+                "UpdateDomainRecordRemark",
+                json!({"RecordId":id,"Remark":remark}),
+            )
+            .await?;
+            return Ok(());
+        }
         self.post(
             "Record.Remark",
             json!({"domain_id":self.selected,"record_id":id,"remark":remark}),
@@ -317,6 +427,9 @@ impl Session {
         .map(|_| ())
     }
     async fn save(&self, form: Draft, old: Option<&Record>) -> Answer<Option<String>> {
+        if self.provider == Provider::Porkbun {
+            return self.pork_save(&form, old).await;
+        }
         let changed = old.is_none_or(|r| !form.matches(r));
         let note_changed = old.map_or(!form.remark.is_empty(), |r| r.remark != form.remark);
         if !changed && !note_changed {
@@ -324,19 +437,27 @@ impl Session {
         }
         let mut id = old.map(|r| r.id.clone()).unwrap_or_default();
         if changed {
-            form.validate()?;
-            let res = self
-                .post(
-                    if old.is_some() {
-                        "Record.Modify"
-                    } else {
-                        "Record.Create"
-                    },
-                    form.params(&self.selected, old),
-                )
-                .await?;
-            if old.is_none() {
-                id = field(&res["record"], "id")
+            form.validate(self.provider)?;
+            if self.provider == Provider::Aliyun {
+                let (action, params) = aliyun::write_params(&self.selected, &form, old);
+                let res = self.ali_call(action, params).await?;
+                if old.is_none() {
+                    id = field(&res, "RecordId")
+                }
+            } else {
+                let res = self
+                    .post(
+                        if old.is_some() {
+                            "Record.Modify"
+                        } else {
+                            "Record.Create"
+                        },
+                        form.params(&self.selected, old),
+                    )
+                    .await?;
+                if old.is_none() {
+                    id = field(&res["record"], "id")
+                }
             }
         }
         if note_changed {
@@ -363,16 +484,30 @@ impl Session {
             }
             Change::Remove { id } => {
                 eligible(&self.records, &id)?;
-                self.post("Record.Remove", json!({"domain_id":domain,"record_id":id}))
-                    .await?;
-                None
+                match self.provider {
+                    Provider::Porkbun => self.pork_modify("delete", &id, json!({})).await?,
+                    Provider::Aliyun => {
+                        self.ali_call("DeleteDomainRecord", json!({"RecordId":id}))
+                            .await?;
+                        None
+                    }
+                    Provider::Dnspod => {
+                        self.post("Record.Remove", json!({"domain_id":domain,"record_id":id}))
+                            .await?;
+                        None
+                    }
+                }
             }
             Change::Status { id, enabled } => {
                 let old = eligible(&self.records, &id)?;
                 if old.enabled == enabled {
                     return Err("记录状态没有变化".into());
                 }
-                self.post("Record.Status",json!({"domain_id":domain,"record_id":id,"status":if enabled{"enable"}else{"disable"}})).await?;
+                match self.provider {
+                    Provider::Porkbun=>return Err("Porkbun 不支持单条记录启停".into()),
+                    Provider::Aliyun => self.ali_call("SetDomainRecordStatus",json!({"RecordId":id,"Status":if enabled{"Enable"}else{"Disable"}})).await?,
+                    Provider::Dnspod => self.post("Record.Status",json!({"domain_id":domain,"record_id":id,"status":if enabled{"enable"}else{"disable"}})).await?,
+                };
                 None
             }
             Change::Remark { id, remark } => {
@@ -380,8 +515,13 @@ impl Session {
                 if old.remark == remark {
                     return Err("备注没有变化".into());
                 }
-                self.set_remark(&id, &remark).await?;
-                None
+                if self.provider == Provider::Porkbun {
+                    self.pork_modify("edit", &id, json!({"notes":remark}))
+                        .await?
+                } else {
+                    self.set_remark(&id, &remark).await?;
+                    None
+                }
             }
         };
         self.selected.clear();
@@ -453,9 +593,9 @@ mod tests {
             mx: 21,
             remark: "".into(),
         };
-        assert!(form.validate().is_err());
+        assert!(form.validate(Provider::Dnspod).is_err());
         form.mx = 20;
-        assert!(form.validate().is_ok());
+        assert!(form.validate(Provider::Dnspod).is_ok());
         let p = form.params("42", None);
         let request = Client::new()
             .post("https://dnsapi.cn/Record.Create")
@@ -472,11 +612,13 @@ mod tests {
     #[tokio::test]
     async fn protected_operations_never_reach_network() {
         let mut s = Session {
+            provider: Provider::Dnspod,
             http: Client::new(),
             token: Zeroizing::new(String::new()),
             domains: vec![],
             selected: "1".into(),
             records: vec![record(&row(), &[]).unwrap()],
+            mock: None,
         };
         let draft = Draft {
             name: "@".into(),
