@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">"DNSPod 管理器"</string>
+    <string name="main_activity_title">"DNSPod 管理器"</string>
+</resources>

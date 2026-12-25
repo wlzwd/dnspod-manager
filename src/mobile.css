@@ -1,0 +1,389 @@
+@media (max-width: 760px), (max-height: 540px) and (pointer: coarse) {
+  :root {
+    --input: 47px;
+    --r: 11px;
+  }
+  .shell {
+    background: var(--side);
+    height: 100vh;
+    height: 100dvh;
+  }
+  .desktop,
+  .drag,
+  .winbar,
+  .titles > h1,
+  .updated,
+  .titles-row,
+  .grid .extra,
+  .grid .readonly,
+  .grid .tools:not(.locked),
+  .filters {
+    display: none;
+  }
+  .phone,
+  .meta,
+  .filter-btn {
+    display: flex;
+  }
+  .login {
+    padding: 35px 7%;
+    background: linear-gradient(165deg, #386dff20, transparent 47%), var(--bg);
+  }
+  .login-brand .mark {
+    width: clamp(72px, 23vw, 100px);
+  }
+  .login-brand h1 {
+    font-size: clamp(27px, 8.5vw, 36px);
+  }
+  .login-brand {
+    margin-bottom: clamp(8px, 3.2vh, 32px);
+  }
+  .login .auth {
+    gap: clamp(17px, 2.8vh, 28px);
+    --input: 54px;
+  }
+  .login-card {
+    max-width: 408px;
+  }
+  .login .connect {
+    height: 58px;
+  }
+  .login .auth .box {
+    font-size: 18px;
+  }
+  .check {
+    font-size: 16px;
+  }
+  .login .check {
+    margin: 5px 0;
+  }
+  .login .hint {
+    font-size: 15px;
+  }
+  .mobile-head {
+    height: 64px;
+    flex: none;
+    background: var(--bg);
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 13px;
+    border-bottom: 1px solid var(--line);
+  }
+  .mobile-head button:nth-child(2) {
+    margin-right: auto;
+    margin-left: 9px;
+    font-size: 22px;
+    font-weight: 750;
+    color: var(--ink);
+    letter-spacing: -0.5px;
+    overflow: hidden;
+  }
+  .mobile-head .icon {
+    width: 40px;
+    height: 44px;
+  }
+  .mobile-head .icon svg {
+    width: 25px;
+    height: 25px;
+    stroke-width: 2;
+  }
+  aside,
+  .editing aside {
+    width: min(330px, 90vw);
+    position: absolute;
+    z-index: 12;
+    inset: 0 auto 0 0;
+    padding: 0 17px;
+    transform: translateX(-102%);
+    transition: transform 0.2s;
+  }
+  aside.open {
+    transform: translateX(0);
+  }
+  .brand strong,
+  .editing .brand strong {
+    font-size: 20px;
+  }
+  .brand .icon {
+    margin-left: auto;
+  }
+  .nav-shade {
+    display: block;
+    z-index: 11;
+  }
+  .domain-heading button {
+    width: 38px;
+    height: 36px;
+  }
+  .domain-heading svg {
+    width: 19px;
+    height: 19px;
+  }
+  .account > div,
+  .account button {
+    height: 45px;
+  }
+  main,
+  .editing main {
+    padding: 0;
+  }
+  .heading {
+    margin: 13px 19px 12px;
+  }
+  .count {
+    font-size: 24px;
+    margin: 0;
+    line-height: 42px;
+    gap: 11px;
+    font-weight: 720;
+  }
+  .count b {
+    font-size: 17px;
+    background: var(--line);
+  }
+  .refresh {
+    background: transparent;
+    border: 0;
+    width: 40px;
+    min-height: 40px;
+  }
+  .heading .add {
+    position: absolute;
+    bottom: 17px;
+    right: 19px;
+    z-index: 3;
+    height: 52px;
+    border-radius: 16px;
+    font-size: 18px;
+    box-shadow: 0 5px 17px #1248e531;
+  }
+  .add svg {
+    width: 25px;
+    height: 25px;
+  }
+  .toolbar {
+    margin: 0 17px 14px;
+    gap: 10px;
+    --input: 45px;
+    flex-wrap: wrap;
+  }
+  .filters.expanded {
+    width: 100%;
+    display: flex;
+    gap: 10px;
+  }
+  .filters .box {
+    flex: 1;
+  }
+  .filter-btn {
+    padding: 0;
+    width: 47px;
+    background: var(--field);
+  }
+  .filter-btn svg {
+    width: 23px;
+    height: 23px;
+  }
+  .table {
+    overflow: auto;
+    border: 0;
+    border-radius: 0;
+    flex: 1;
+    padding: 0 17px 2px;
+    margin-bottom: 82px;
+    scroll-padding-bottom: 6px;
+  }
+  .item > strong {
+    max-width: calc(100vw - 235px) !important;
+  }
+  .login .auth label:not(.check) {
+    font-size: 18px;
+  }
+  .login .auth input:not([type='checkbox']) {
+    font-size: 20px;
+  }
+  .login .auth input::placeholder {
+    font-size: 16px;
+  }
+  .grid.item,
+  .editing .grid.item {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, max-content) auto 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 5px 12px;
+    padding: 12px 15px;
+    min-height: 99px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--card);
+    box-shadow: 0 1px 3px #1936750a;
+    margin-bottom: 9px;
+    align-items: center;
+  }
+  .grid.item strong {
+    font-size: 19px;
+    max-width: 49vw;
+  }
+  .item .kind {
+    grid-column: 2;
+    font-size: 14px;
+    min-width: 34px;
+    padding: 1px 7px;
+    line-height: 20px;
+  }
+  .item code,
+  .item .meta {
+    grid-column: 1/-1;
+  }
+  .item code {
+    font-size: 18px;
+    line-height: 23px;
+  }
+  .item .meta {
+    display: block;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 21px;
+  }
+  .item .toggle,
+  .item .locked {
+    position: absolute;
+    right: 12px;
+    top: 4px;
+    height: 44px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 51px;
+  }
+  .toggle i {
+    width: 47px;
+    height: 25px;
+  }
+  .toggle.on i:after {
+    transform: translateX(22px);
+  }
+  .empty {
+    padding: 12px 20px 65px;
+  }
+  .editor,
+  .settings {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 0;
+    background: var(--bg);
+    --input: 48px;
+    z-index: 10;
+  }
+  .editor header,
+  .settings header {
+    padding: 17px 0 14px;
+  }
+  .editor h2,
+  .settings h2 {
+    font-size: 23px;
+  }
+  .settings header {
+    align-items: center;
+    justify-content: start;
+    gap: 9px;
+    margin-left: -5px;
+  }
+  .editor .fields {
+    gap: 20px;
+  }
+  .editor footer {
+    padding: 13px 0;
+  }
+  .editor footer button {
+    padding: 0 13px;
+  }
+  .editor footer .ghost {
+    padding: 0;
+  }
+  .settings {
+    padding-bottom: 24px;
+  }
+  .settings .auth {
+    gap: 18px;
+  }
+  .question {
+    padding: 23px;
+  }
+  .toast {
+    bottom: 85px;
+    font-size: 14px;
+  }
+  .settings .sub {
+    margin-top: 3px;
+  }
+}
+@media (max-width: 360px) {
+  .login {
+    padding: 25px 6%;
+  }
+  .brand .mark {
+    width: 38px;
+  }
+  .grid.item strong {
+    max-width: 40vw;
+  }
+  .editor,
+  .settings {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+  .editor footer {
+    gap: 6px;
+  }
+  .editor footer button {
+    font-size: 15px;
+  }
+}
+@media (max-height: 520px) {
+  .mobile-head {
+    height: 47px;
+  }
+  .heading {
+    margin: 1px 17px;
+  }
+  .toolbar {
+    margin-bottom: 7px;
+  }
+  .editor header,
+  .editor footer {
+    padding: 7px 0;
+  }
+  .editor .rid {
+    margin: 0;
+  }
+  .editor .fields {
+    gap: 12px;
+    padding: 10px 0;
+  }
+  .editor {
+    --input: 40px;
+  }
+  .heading .add {
+    position: static;
+    height: 36px;
+    font-size: 15px;
+    padding: 0 12px;
+  }
+  .table {
+    margin-bottom: 0;
+  }
+  .heading .add svg {
+    width: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

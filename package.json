@@ -1,0 +1,33 @@
+{
+  "name": "dnspod-manager",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "tauri": "tauri",
+    "windows": "tauri build --no-bundle --target x86_64-pc-windows-msvc",
+    "mac": "tauri build --target aarch64-apple-darwin --bundles app",
+    "android": "tauri android build --target aarch64 --apk",
+    "icons": "tauri icon src/mark.svg",
+    "test:ui": "node tests/ui.mjs",
+    "mac:cross": "node scripts/mac-cross.mjs",
+    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml --lib"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.9.0",
+    "lucide-vue-next": "^0.563.0",
+    "vue": "^3.5.22"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.9.0",
+    "@vitejs/plugin-vue": "^6.0.1",
+    "fflate": "^0.8.2",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0",
+    "vue-tsc": "^3.2.0"
+  }
+}

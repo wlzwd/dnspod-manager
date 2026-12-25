@@ -1,0 +1,17 @@
+{
+  "app": {
+    "windows": [
+      {
+        "title": "DNSPod 管理器",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 820,
+        "minHeight": 590,
+        "center": true,
+        "preventOverflow": true,
+        "decorations": false,
+        "shadow": true
+      }
+    ]
+  }
+}
